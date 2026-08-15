@@ -112,7 +112,7 @@ export const AddIntegrationModal = ({
     );
   }, [selectedDatabase?.id]);
 
-  const elementItems = useMemo(() => {
+  const elementGroups = useMemo(() => {
     const mappedElements = selectedSurvey
       ? elements.map((el) => ({
           id: el.id,
@@ -154,8 +154,10 @@ export const AddIntegrationModal = ({
       type: TSurveyElementTypeEnum.OpenText,
     }));
 
-    return [...mappedElements, ...variables, ...hiddenFields, ...Metadata, ...createdAt, ...personAttributes];
-  }, [selectedSurvey?.id, contactAttributeKeys]);
+    return [mappedElements, [...variables, ...hiddenFields, ...Metadata, ...createdAt, ...personAttributes]];
+  }, [contactAttributeKeys, elements, selectedSurvey, t]);
+
+  const elementItems = elementGroups.flat();
 
   useEffect(() => {
     if (selectedIntegration) {
@@ -272,11 +274,11 @@ export const AddIntegrationModal = ({
     setSelectedDatabase(null);
     setSelectedSurvey(null);
   };
-  const getFilteredElementItems = (selectedIdx: number) => {
+  const getFilteredElementGroups = (selectedIdx: number) => {
     const selectedElementIds = new Set(
       mapping.filter((_, idx) => idx !== selectedIdx).map((m) => m.element.id)
     );
-    return elementItems.filter((el) => !selectedElementIds.has(el.id));
+    return elementGroups.map((group) => group.filter((el) => !selectedElementIds.has(el.id)));
   };
 
   return (
@@ -354,7 +356,7 @@ export const AddIntegrationModal = ({
                           idx={idx}
                           mapping={mapping}
                           setMapping={setMapping}
-                          filteredElementItems={getFilteredElementItems(idx)}
+                          filteredElementGroups={getFilteredElementGroups(idx)}
                           dbItems={dbItems}
                           elementItems={elementItems}
                           t={t}

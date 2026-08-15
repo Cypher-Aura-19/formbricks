@@ -1,31 +1,66 @@
 import { ChevronDownIcon } from "lucide-react";
+import { Fragment } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuPortal,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/modules/ui/components/dropdown-menu";
 import { Label } from "@/modules/ui/components/label";
 
-interface DropdownSelectorProps {
+type DropdownSelectorItem = { id: string; name?: string };
+
+interface DropdownSelectorBaseProps<T extends DropdownSelectorItem> {
   label?: string;
-  items: Array<any>;
-  selectedItem: any;
-  setSelectedItem: React.Dispatch<React.SetStateAction<any>>;
+  selectedItem: T | null | undefined;
+  setSelectedItem: (item: T) => void;
   disabled: boolean;
   placeholder?: string;
   refetch?: () => void;
+  sortItems?: boolean;
 }
 
-export const DropdownSelector = ({
+interface DropdownSelectorItemsProps<T extends DropdownSelectorItem> extends DropdownSelectorBaseProps<T> {
+  items: T[];
+  groups?: never;
+}
+
+interface DropdownSelectorGroupsProps<T extends DropdownSelectorItem> extends DropdownSelectorBaseProps<T> {
+  items?: never;
+  groups: T[][];
+}
+
+type DropdownSelectorProps<T extends DropdownSelectorItem> = Readonly<
+  DropdownSelectorItemsProps<T> | DropdownSelectorGroupsProps<T>
+>;
+
+export const DropdownSelector = <T extends DropdownSelectorItem>({
   label,
   items,
+  groups,
   selectedItem,
   setSelectedItem,
   disabled,
   placeholder,
-}: DropdownSelectorProps) => {
+  sortItems = true,
+}: DropdownSelectorProps<T>) => {
+  const renderItems = (itemList: readonly T[]) => {
+    const orderedItems = sortItems
+      ? [...itemList].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""))
+      : itemList;
+
+    return orderedItems.map((item) => (
+      <DropdownMenuItem
+        key={item.id}
+        className="flex cursor-pointer items-center p-3 hover:bg-slate-100 hover:outline-hidden data-disabled:cursor-default data-disabled:opacity-50"
+        onSelect={() => setSelectedItem(item)}>
+        {item.name}
+      </DropdownMenuItem>
+    ));
+  };
+
   return (
     <div className="col-span-1">
       {label && <Label htmlFor={label}>{label}</Label>}
@@ -52,16 +87,16 @@ export const DropdownSelector = ({
               <DropdownMenuContent
                 className="z-50 max-h-64 max-w-96 min-w-[220px] overflow-auto rounded-md bg-white text-sm text-slate-800 shadow-md"
                 align="start">
-                {items
-                  .sort((a, b) => a.name?.localeCompare(b.name))
-                  .map((item) => (
-                    <DropdownMenuItem
-                      key={item.id}
-                      className="flex cursor-pointer items-center p-3 hover:bg-slate-100 hover:outline-hidden data-disabled:cursor-default data-disabled:opacity-50"
-                      onSelect={() => setSelectedItem(item)}>
-                      {item.name}
-                    </DropdownMenuItem>
-                  ))}
+                {groups
+                  ? groups
+                      .filter((group) => group.length > 0)
+                      .map((group, groupIdx) => (
+                        <Fragment key={groupIdx}>
+                          {groupIdx > 0 && <DropdownMenuSeparator />}
+                          {renderItems(group)}
+                        </Fragment>
+                      ))
+                  : renderItems(items ?? [])}
               </DropdownMenuContent>
             </DropdownMenuPortal>
           )}

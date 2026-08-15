@@ -89,7 +89,7 @@ interface MappingRowProps {
   idx: number;
   mapping: TMapping[];
   setMapping: React.Dispatch<React.SetStateAction<TMapping[]>>;
-  filteredElementItems: TColumnOrElement[];
+  filteredElementGroups: TColumnOrElement[][];
   dbItems: TColumnOrElement[];
   elementItems: TColumnOrElement[];
   t: ReturnType<typeof useTranslation>["t"];
@@ -99,7 +99,7 @@ export const MappingRow = ({
   idx,
   mapping,
   setMapping,
-  filteredElementItems,
+  filteredElementGroups,
   dbItems,
   elementItems,
   t,
@@ -194,10 +194,11 @@ export const MappingRow = ({
           <div className="max-w-full flex-1">
             <DropdownSelector
               placeholder={t("workspace.integrations.notion.select_a_survey_question")}
-              items={filteredElementItems}
+              groups={filteredElementGroups}
               selectedItem={mapping?.[idx]?.element}
               setSelectedItem={handleElementSelect}
               disabled={elementItems.length === 0}
+              sortItems={false}
             />
           </div>
           <div className="h-px w-4 border-t border-t-slate-300" />
